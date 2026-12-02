@@ -242,44 +242,44 @@ def compute_master_metrics(df, min_threshold=0):
 def generate_sample_chat():
 
     START, END = "\u2068", "\u2069"  # Invisible tag markers
-    sample = f"""01/01/2025, 09:15 AM - Alice: Good morning everyone! ☀️
-01/01/2025, 09:16 AM - Bob: Hey Alice! 👋
-01/01/2025, 09:17 AM - Charlie: Happy New Year! 🎉
-01/01/2025, 10:45 AM - Diana: Did you guys watch the fireworks? 🎆
-01/02/2025, 02:30 PM - Alice: Check this out www.example.com
-01/02/2025, 02:31 PM - Bob: <Media omitted>
-01/03/2025, 08:20 AM - Charlie: That was insane 😂😂
-01/03/2025, 08:21 AM - Diana: Literally can't stop laughing 💀
-01/05/2025, 06:15 PM - Alice: Anyone down for pizza tonight?
-01/05/2025, 06:16 PM - Bob: This message was deleted
-01/05/2025, 06:17 PM - Charlie: Count me in! 🍕
-01/07/2025, 11:30 PM - Diana: {START}Alice{END} you coming to the party? 🎊
-01/08/2025, 12:45 AM - Alice: Yeah! Can't wait 🥳
-01/15/2025, 03:45 PM - Bob: Just finished the project
-01/15/2025, 03:46 PM - Charlie: Nice! Let me check it out
-01/16/2025, 09:20 AM - Diana: So what's the plan for next weekend? 🤔
-01/16/2025, 09:21 AM - Alice: {START}Charlie{END} you in? 🏔️
-01/20/2025, 05:30 PM - Bob: Check this https://youtube.com/watch?v=example
-01/20/2025, 05:31 PM - Charlie: OMG this is gold 😂
-01/25/2025, 11:15 PM - Alice: Can't sleep 😅
-01/25/2025, 11:16 PM - Diana: {START}Bob{END} same here, what's up? 🌙
-01/26/2025, 07:30 AM - Charlie: Morning folks! ☕
-01/28/2025, 04:20 PM - Alice: <Media omitted>
-01/28/2025, 04:21 PM - Bob: That looks amazing! 🤩
-02/01/2025, 08:45 AM - Diana: {START}Alice{END} New month, new goals! 💪
-02/05/2025, 02:15 PM - Charlie: {START}Bob{END} {START}Diana{END} Anyone free tomorrow?
-02/10/2025, 10:30 AM - Alice: This weather is insane ☀️☀️☀️
-02/14/2025, 06:45 PM - Bob: Happy Valentine's Day everyone! 💕
-02/20/2025, 11:20 PM - Diana: {START}Charlie{END} Movie night was so fun! 🎬
-02/21/2025, 12:30 AM - Charlie: {START}Alice{END} {START}Bob{END} Best night ever! 😄"""
+    sample = f"""01/01/2026, 09:15 AM - Alice: Good morning everyone! ☀️
+01/01/2026, 09:16 AM - Bob: Hey Alice! 👋
+01/01/2026, 09:17 AM - Charlie: Happy New Year! 🎉
+01/01/2026, 10:45 AM - Diana: Did you guys watch the fireworks? 🎆
+01/02/2026, 02:30 PM - Alice: Check this out www.example.com
+01/02/2026, 02:31 PM - Bob: <Media omitted>
+01/03/2026, 08:20 AM - Charlie: That was insane 😂😂
+01/03/2026, 08:21 AM - Diana: Literally can't stop laughing 💀
+01/05/2026, 06:15 PM - Alice: Anyone down for pizza tonight?
+01/05/2026, 06:16 PM - Bob: This message was deleted
+01/05/2026, 06:17 PM - Charlie: Count me in! 🍕
+01/07/2026, 11:30 PM - Diana: {START}Alice{END} you coming to the party? 🎊
+01/08/2026, 12:45 AM - Alice: Yeah! Can't wait 🥳
+01/15/2026, 03:45 PM - Bob: Just finished the project
+01/15/2026, 03:46 PM - Charlie: Nice! Let me check it out
+01/16/2026, 09:20 AM - Diana: So what's the plan for next weekend? 🤔
+01/16/2026, 09:21 AM - Alice: {START}Charlie{END} you in? 🏔️
+01/20/2026, 05:30 PM - Bob: Check this https://youtube.com/watch?v=example
+01/20/2026, 05:31 PM - Charlie: OMG this is gold 😂
+01/25/2026, 11:15 PM - Alice: Can't sleep 😅
+01/25/2026, 11:16 PM - Diana: {START}Bob{END} same here, what's up? 🌙
+01/26/2026, 07:30 AM - Charlie: Morning folks! ☕
+01/28/2026, 04:20 PM - Alice: <Media omitted>
+01/28/2026, 04:21 PM - Bob: That looks amazing! 🤩
+02/01/2026, 08:45 AM - Diana: {START}Alice{END} New month, new goals! 💪
+02/05/2026, 02:15 PM - Charlie: {START}Bob{END} {START}Diana{END} Anyone free tomorrow?
+02/10/2026, 10:30 AM - Alice: This weather is insane ☀️☀️☀️
+02/14/2026, 06:45 PM - Bob: Happy Valentine's Day everyone! 💕
+02/20/2026, 11:20 PM - Diana: {START}Charlie{END} Movie night was so fun! 🎬
+02/21/2026, 12:30 AM - Charlie: {START}Alice{END} {START}Bob{END} Best night ever! 😄"""
     return sample
 
 # --- SLIDE DECK ---
 
 def first_slide():
-    slide("🎉 2025: A Year in Chat", "Your digital memories, decoded and delivered.")
+    slide("🎉 2026: A Year in Chat", "Your digital memories, decoded and delivered.")
 
-    if "chat_df_2025" not in st.session_state:
+    if "chat_df_2026" not in st.session_state:
         # Help/Instructions Section
         with st.expander("📖 How to Use This App", expanded=False):
             st.markdown("""
@@ -293,7 +293,7 @@ def first_slide():
             ### Step 2: Upload Here
             - Download the `.txt` file to your computer
             - Click the upload box below and select your exported chat file
-            - Make sure it contains messages from **2025**
+            - Make sure it contains messages from **2026**
             
             ### Step 3: Set Preferences
             - Use the slider to set a minimum message threshold
@@ -308,7 +308,7 @@ def first_slide():
             ### ⚠️ Important Notes
             - Only **.txt files** are supported
             - Export **without media** to reduce file size
-            - The app only analyzes messages from **2025**
+            - The app only analyzes messages from **2026**
             - Your data is processed locally and not stored
             """)
         
@@ -333,13 +333,13 @@ def first_slide():
                 st.toast("Chat uploaded, Loading...", icon="❤️‍🔥")
                 raw_df = load_whatsapp_chat(uploaded)
                 df = raw_df[raw_df['timestamp'].notnull()]
-                df = df[(df['timestamp'] >= datetime(2025, 1, 1)) & (df['timestamp'] < datetime(2026, 1, 1))]
+                df = df[(df['timestamp'] >= datetime(2026, 1, 1)) & (df['timestamp'] < datetime(2027, 1, 1))]
                 df = df[df['sender'] != "Meta AI"]
 
                 if df.empty:
-                    st.error("No messages found for the year 2025. Please upload a valid WhatsApp chat export that includes messages from 2025.")
+                    st.error("No messages found for the year 2026. Please upload a valid WhatsApp chat export that includes messages from 2026.")
                 else:
-                    st.session_state.chat_df_2025 = df
+                    st.session_state.chat_df_2026 = df
                     if "min_threshold" not in st.session_state:
                         st.session_state.min_threshold = 0
 
@@ -349,13 +349,13 @@ def first_slide():
             print(f"Dev Log: {e}")
     
     # Show slider and confirmation after file is loaded
-    if "chat_df_2025" in st.session_state and "metrics" not in st.session_state:
+    if "chat_df_2026" in st.session_state and "metrics" not in st.session_state:
         st.markdown("### ✨ Set Your Preferences")
         
         threshold = st.slider(
             "Minimum messages per member (for awards & ratios):",
             min_value=0,
-            max_value=min(200, len(st.session_state.chat_df_2025) // 2),
+            max_value=min(200, len(st.session_state.chat_df_2026) // 2),
             value=0,
             step=1,
             help="Members with fewer messages won't be considered for awards and ratio calculations. Raw message counts are unaffected."
@@ -368,7 +368,7 @@ def first_slide():
             st.session_state.processing = True
             st.toast("✨ Processing your preferences... This may take a moment for large files.", icon="⏳")
             st.session_state.min_threshold = threshold
-            st.session_state.metrics = compute_master_metrics(st.session_state.chat_df_2025, threshold)
+            st.session_state.metrics = compute_master_metrics(st.session_state.chat_df_2026, threshold)
             st.session_state.slide = 1
             del st.session_state.processing
             st.rerun()
@@ -395,7 +395,7 @@ def monthly_messages_slide():
     st.pyplot(fig)
 
 def great_silence_slide():
-    df = st.session_state.chat_df_2025.sort_values('timestamp').copy()
+    df = st.session_state.chat_df_2026.sort_values('timestamp').copy()
     df['gap'] = df['timestamp'].diff()
     if not df['gap'].dropna().empty:
         max_gap = df['gap'].max()
@@ -465,7 +465,7 @@ def media_link_senders_slide():
         st.pyplot(fig)
 
 def busiest_hour_slide():
-    df = st.session_state.chat_df_2025
+    df = st.session_state.chat_df_2026
     hour_counts = df["timestamp"].dt.hour.value_counts().sort_index()
     slide(f"⏰ Prime Time: {hour_counts.idxmax():02d}:00", "The hour our phones never stopped vibrating.")
     fig, ax = plt.subplots(figsize=(8,3.5))
@@ -476,7 +476,7 @@ def busiest_hour_slide():
     st.pyplot(fig)
 
 def busiest_weekday_slide():
-    df = st.session_state.chat_df_2025
+    df = st.session_state.chat_df_2026
     weekday_counts = df["timestamp"].dt.day_name().value_counts()
     order = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
     weekday_counts = weekday_counts.reindex(order).fillna(0)
@@ -488,7 +488,7 @@ def busiest_weekday_slide():
     st.pyplot(fig)
 
 def chat_boss_award_slide():
-    counts = st.session_state.chat_df_2025["sender"].value_counts()
+    counts = st.session_state.chat_df_2026["sender"].value_counts()
     slide(f"👑 The Chat Boss: {counts.idxmax()}", "Absolute dominance. No one stood a chance.")
     st.markdown("### 🏆 Final Leaderboard")
     st.markdown(f"<pre>{'<br>'.join([f'{i+1}. {n}: {c} messages' for i,(n,c) in enumerate(counts.items())])}</pre>", unsafe_allow_html=True)
@@ -499,7 +499,7 @@ def chat_boss_award_slide():
     st.pyplot(fig)
 
 def silent_observer_award_slide():
-    counts = st.session_state.chat_df_2025["sender"].value_counts().sort_values()
+    counts = st.session_state.chat_df_2026["sender"].value_counts().sort_values()
     slide(f"🕶️ The Silent Observer: {counts.idxmin()}", "Watching everything, saying nothing. A true lurker.")
     st.markdown("### 📉 The Low-Key List")
     st.markdown(f"<pre>{'<br>'.join([f'{i+1}. {n}: {c} messages' for i,(n,c) in enumerate(counts.items())])}</pre>", unsafe_allow_html=True)
@@ -639,7 +639,7 @@ def emoji_awards_slide():
     st.pyplot(fig)
     
 def media_per_message_slide():
-    df = st.session_state.chat_df_2025
+    df = st.session_state.chat_df_2026
     ratio = (df[df['message'].str.contains("<Media omitted", na=False)]['sender'].value_counts() / df['sender'].value_counts()).fillna(0).sort_values(ascending=False)
     if getattr(ratio, 'empty', False):
         slide("📷 The Sensory Learner: None", "No media detected in chat.")
@@ -649,7 +649,7 @@ def media_per_message_slide():
     st.markdown(f"<pre>{'<br>'.join([f'{i+1}. {n}: {r:.1%}' for i,(n,r) in enumerate(ratio.items())])}</pre>", unsafe_allow_html=True)
 
 def links_per_message_slide():
-    df = st.session_state.chat_df_2025
+    df = st.session_state.chat_df_2026
     ratio = (df[df['message'].str.contains(LINK_REGEX, na=False)]['sender'].value_counts() / df['sender'].value_counts()).fillna(0).sort_values(ascending=False)
     if getattr(ratio, 'empty', False):
         slide("🔗 The Link Librarian: None", "No links shared in chat.")
@@ -718,7 +718,7 @@ def tag_magnet_slide():
     st.pyplot(fig)
 
 def legend_search_slide():
-    df = st.session_state.chat_df_2025.copy()
+    df = st.session_state.chat_df_2026.copy()
     slide("🔍 The Legend Search", "Settle the debates. How many times did we actually say it?")
     q = st.text_input("Search for an inside joke, a name, or a word:", "lol")
     
@@ -729,7 +729,7 @@ def legend_search_slide():
         total_mentions = int(df['temp_count'].sum())
         
         st.markdown(f"<h1 style='text-align:center; color:#8a1187; font-size:60px;'>{total_mentions}</h1>", unsafe_allow_html=True)
-        st.markdown(f"<p style='text-align:center;'>Total mentions of <b>'{q}'</b> in 2025</p>", unsafe_allow_html=True)
+        st.markdown(f"<p style='text-align:center;'>Total mentions of <b>'{q}'</b> in 2026</p>", unsafe_allow_html=True)
         
         if not res.empty:
             peak_hour = res['timestamp'].dt.hour.value_counts().idxmax()
@@ -745,7 +745,7 @@ def legend_search_slide():
 
 def final_wrap_up_slide():
     m = st.session_state.metrics
-    df = st.session_state.chat_df_2025
+    df = st.session_state.chat_df_2026
     hall = m['hall_of_fame']
     
     # compute safe winners for ratios that may be empty
@@ -754,7 +754,7 @@ def final_wrap_up_slide():
     link_ratio = (df[df['message'].str.contains(LINK_REGEX, na=False)]['sender'].value_counts() / df['sender'].value_counts()).fillna(0)
     link_winner = safe_idxmax(link_ratio, 'None')
 
-    slide("🎬 The 2025 Grand Finale", "One legendary year. One legendary squad.")
+    slide("🎬 The 2026 Grand Finale", "One legendary year. One legendary squad.")
     st.write("")
     
     def award_card(title, winner, emoji):
@@ -801,7 +801,7 @@ if "slide" not in st.session_state: st.session_state.slide = 0
 
 slides, slide_names = [first_slide], ["Welcome"]
 
-if "chat_df_2025" in st.session_state:
+if "chat_df_2026" in st.session_state:
 
     active = [
         (total_messages_slide, "Total Messages"), (monthly_messages_slide, "Calendar"), (great_silence_slide, "The Great Silence"),
