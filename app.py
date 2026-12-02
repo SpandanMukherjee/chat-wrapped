@@ -230,7 +230,7 @@ def compute_master_metrics(df, min_threshold=0):
         'magnet': total_tags_received.most_common(1)[0][0] if total_tags_received else "None",
         'starter': m['starters'].idxmax() if not m['starters'].empty else "None",
         'closer': m['closers'].idxmax() if not m['closers'].empty else "None",
-        'spam_lord': min(sender_gaps, key=sender_gaps.get) if sender_gaps else "None",
+        'spam_lord': min(sender_gaps, key=lambda sender: sender_gaps[sender]) if sender_gaps else "None",
         'night_owl': m['night_ratio'].idxmax() if not m['night_ratio'].empty else "None",
         'early_bird': m['morning_ratio'].idxmax() if not m['morning_ratio'].empty else "None",
         'media_king': m['media_counts'].idxmax() if not m['media_counts'].empty else "None",
