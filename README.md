@@ -13,7 +13,7 @@ A Python-based web application for localized analysis of WhatsApp chat exports. 
 2. Stateless Architecture: Engineered for absolute privacy; data is processed entirely in-memory and purged upon session termination.
 3. Error Handling: Global exception handling to manage malformed text inputs and unsupported file encodings (UTF-8/BOM).
 4. KPI Generation: Computation of 25+ metrics, including peak activity hours, response latency, and emoji distribution.
-5. Media Export Compatibility: Recognizes classic `<Media omitted>` placeholders and newer image, sticker, video, and other typed media labels; media and link slides include raw counts, per-message ratios, and bar charts, with percentage and raw-count winners shown in the finale.
+5. Media Export Compatibility: Recognizes classic `<Media omitted>` placeholders and newer image, sticker, video, and other typed media labels; media, link, deletion, and emoji slides pair per-message rates with raw counts and bar charts, and the finale shows rate winners alongside raw-count winners.
 
 # 🧠 Development Challenges
 

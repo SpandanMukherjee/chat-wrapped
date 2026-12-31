@@ -664,13 +664,18 @@ def deleted_messages_slide():
         winner = ratios.idxmax()
         slide(f"🕵️ The Evidence Buster: {winner}", "What was so scandalous it had to be removed? We'll never know.")
     
+        counts = m['deleted_counts'].reindex(ratios.index).fillna(0).astype(int)
         st.markdown("### 🔍 The 'Oops' Leaderboard")
-        st.markdown(f"<pre>{'<br>'.join([f'{i+1}. {n}: {r:.1%} of their messages' for i,(n,r) in enumerate(ratios.items())])}</pre>", unsafe_allow_html=True)
+        st.markdown(
+            f"<pre>{'<br>'.join([f'{i+1}. {n}: {counts[n]} deleted ({r:.1%})' for i,(n,r) in enumerate(ratios.items())])}</pre>",
+            unsafe_allow_html=True,
+        )
         
-        fig, ax = plt.subplots(figsize=(8, max(3, len(ratios)*0.35)))
+        chart_counts = counts.sort_values(ascending=True)
+        fig, ax = plt.subplots(figsize=(8, max(3, len(chart_counts)*0.35)))
         fig.patch.set_facecolor('#ca70ad')
-        ax.barh(ratios.index[::-1], ratios.values[::-1], color='#8a1187')
-        clean_plot(ax, fig, "Percentage of Messages Deleted")
+        ax.barh(chart_counts.index, chart_counts.values, color='#8a1187')
+        clean_plot(ax, fig, "Number of Messages Deleted", "Deleted Messages", "Member")
         st.pyplot(fig)
     else:
         slide("😇 The Honest Squad", "Zero deleted messages found. Nothing to hide here!")
@@ -719,13 +724,18 @@ def emoji_awards_slide():
     winner = safe_idxmax(avg, "None")
     slide(f"👑 Emoji Emperor: {winner}", "They don't just speak English; they speak Emoji.")
     
+    counts = pd.Series(m['sender_emoji_counts']).reindex(avg.index).fillna(0).astype(int)
     st.markdown("### 🏆 The Decoration Leaderboard")
-    st.markdown(f"<pre>{'<br>'.join([f'{i+1}. {n}: {v:.2f} per msg' for i,(n,v) in enumerate(avg.iloc[::-1].items())])}</pre>", unsafe_allow_html=True)
+    st.markdown(
+        f"<pre>{'<br>'.join([f'{i+1}. {n}: {v:.2f} per msg ({counts[n]} emojis)' for i,(n,v) in enumerate(avg.iloc[::-1].items())])}</pre>",
+        unsafe_allow_html=True,
+    )
     
-    fig, ax = plt.subplots(figsize=(8, max(3, len(avg)*0.35)))
+    chart_counts = counts.sort_values(ascending=True)
+    fig, ax = plt.subplots(figsize=(8, max(3, len(chart_counts)*0.35)))
     fig.patch.set_facecolor('#ca70ad')
-    ax.barh(avg.index, avg.values, color='#8a1187')
-    clean_plot(ax, fig, "Emoji Density (Average per Message)")
+    ax.barh(chart_counts.index, chart_counts.values, color='#8a1187')
+    clean_plot(ax, fig, "Total Emojis Used", "Emoji Count", "Member")
     st.pyplot(fig)
     
 def media_per_message_slide():
@@ -884,6 +894,13 @@ def final_wrap_up_slide():
     
     # compute safe winners for ratios that may be empty
     sender_counts = df['sender'].value_counts()
+    deleted_counts = m['deleted_counts']
+    deleted_ratio = m['deleted_ratio']
+    deleted_winner = safe_idxmax(deleted_ratio, 'None')
+    emoji_counts = pd.Series(m['sender_emoji_counts'])
+    emoji_avg = pd.Series(m['avg_emoji']).sort_values(ascending=True)
+    emoji_winner = safe_idxmax(emoji_avg, 'None')
+
     media_counts = m['media_counts']
     sensory_ratio = (media_counts / sender_counts.reindex(media_counts.index)).fillna(0).sort_values(ascending=False)
     sensory_winner = safe_idxmax(sensory_ratio, 'None')
@@ -921,7 +938,10 @@ def final_wrap_up_slide():
         </div>
         """
 
-    def media_award(counts, ratio, winner, title, emoji, unit):
+    def award_with_raw_count(counts, winner, title, emoji, primary_stat, unit):
+        if counts.empty:
+            return (title, "None", emoji)
+
         raw_winner = counts.idxmax()
         raw_count = int(counts[raw_winner])
         if raw_winner == winner:
@@ -930,9 +950,19 @@ def final_wrap_up_slide():
             detail = f"Most {unit}: {raw_winner} ({raw_count})"
         return (
             title,
-            f"{winner} ({ratio[winner]:.1%})",
+            f"{winner} ({primary_stat})",
             emoji,
             detail,
+        )
+
+    def media_award(counts, ratio, winner, title, emoji, unit):
+        return award_with_raw_count(
+            counts,
+            winner,
+            title,
+            emoji,
+            f"{ratio[winner]:.1%}",
+            unit,
         )
 
     col1, col2 = st.columns(2)
@@ -940,14 +970,28 @@ def final_wrap_up_slide():
     awards = [
         ("The Chat Boss", f"{hall['boss']}", "👑"),
         ("The Spam Lord", hall['spam_lord'], "🧨"),
-        ("Evidence Buster", f"{m['deleted_ratio'].idxmax() if not m['deleted_ratio'].empty else 'None'}", "🕵️"),
+        award_with_raw_count(
+            deleted_counts,
+            deleted_winner,
+            "Evidence Buster",
+            "🕵️",
+            f"{deleted_ratio[deleted_winner]:.1%}" if not deleted_ratio.empty else "",
+            "deleted messages",
+        ),
         ("Silent Observer", df["sender"].value_counts().idxmin(), "🕶️"),
         ("Ice Breaker", hall['starter'], "🌅"),
         ("The Closer", hall['closer'], "💤"),
         ("Night Owl", hall['night_owl'], "🌙"),
         ("Early Bird", hall['early_bird'], "🌅"),
         ("The Philosopher", hall['philosopher'], "📜"),
-        ("Emoji Emperor", f"{pd.Series(m['avg_emoji']).idxmax() if m['avg_emoji'] else 'None'}", "🎭"),
+        award_with_raw_count(
+            emoji_counts,
+            emoji_winner,
+            "Emoji Emperor",
+            "🎭",
+            f"{emoji_avg[emoji_winner]:.2f} emojis/message" if not emoji_avg.empty else "",
+            "emojis",
+        ),
         ("Tag Sniper", f"{hall['sniper']}", "🏹"),
         ("Tag Magnet", f"{hall['magnet']}", "🧲"),
     ]
