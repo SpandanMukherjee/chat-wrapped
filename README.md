@@ -1,6 +1,6 @@
 ### Chat-Wrapped
 
-# WhatsApp Data Analytics Engine (2025)
+# WhatsApp Data Analytics Engine (2026)
 A Python-based web application for localized analysis of WhatsApp chat exports. This tool parses unstructured text data to generate behavioral insights and group-specific communication metrics.
 
 # 🛠 Core Technologies
