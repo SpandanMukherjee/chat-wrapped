@@ -11,6 +11,14 @@ st.set_page_config(page_title="Chat Wrapped", layout="centered")
 # --- Constants & Regex ---
 EMOJI_REGEX = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 LINK_REGEX = re.compile(r'https?://|www\.')
+MEDIA_PLACEHOLDER_REGEX = re.compile(
+    r"\b(?:media|image|sticker|video(?: note)?|audio|voice(?: message)?|document|gif)"
+    r"\s+om{1,2}it{1,2}ed\b",
+    re.IGNORECASE,
+)
+IMAGE_PLACEHOLDER_REGEX = re.compile(r"\bimage\s+om{1,2}it{1,2}ed\b", re.IGNORECASE)
+STICKER_PLACEHOLDER_REGEX = re.compile(r"\bsticker\s+om{1,2}it{1,2}ed\b", re.IGNORECASE)
+VIDEO_PLACEHOLDER_REGEX = re.compile(r"\bvideo(?:\s+note)?\s+om{1,2}it{1,2}ed\b", re.IGNORECASE)
 
 # --- Style Helpers ---
 def clean_plot(ax, fig, title, xlabel="", ylabel=""):
@@ -107,6 +115,7 @@ def load_whatsapp_chat(file, progress_callback=None):
     dayfirst = detect_dayfirst(lines)
 
     for line_index, line in enumerate(lines):
+        line = line.lstrip("\u200e")
         timestamp_str = None
         rest = None
 
@@ -211,7 +220,11 @@ def compute_master_metrics(df, min_threshold=0):
     m['avg_emoji'] = {s: sender_emoji_counts[s]/msg_counts[s] for s in sender_emoji_counts if msg_counts[s] > 0}
     
     # Media & Links
-    m['media_counts'] = df[df['message'].str.contains("<Media omitted", na=False)]['sender'].value_counts()
+    messages = df['message'].fillna("")
+    m['media_counts'] = df[messages.str.contains(MEDIA_PLACEHOLDER_REGEX)]['sender'].value_counts()
+    m['image_counts'] = df[messages.str.contains(IMAGE_PLACEHOLDER_REGEX)]['sender'].value_counts()
+    m['sticker_counts'] = df[messages.str.contains(STICKER_PLACEHOLDER_REGEX)]['sender'].value_counts()
+    m['video_counts'] = df[messages.str.contains(VIDEO_PLACEHOLDER_REGEX)]['sender'].value_counts()
     m['link_counts'] = df[df['message'].str.contains(LINK_REGEX, na=False)]['sender'].value_counts()
     
     # Time Analysis (using filtered data for ratios)
@@ -381,7 +394,7 @@ def first_slide():
 
             if uploaded:
                 st.toast("Chat uploaded, Loading...", icon="❤️‍🔥")
-                with st.status("Reading and parsing chat...", expanded=False) as upload_status:
+                with st.status("Reading and parsing chat...", expanded=True) as upload_status:
                     parsing_progress = st.progress(0, text="Preparing chat export...")
 
                     def update_upload_progress(fraction):
@@ -437,7 +450,7 @@ def first_slide():
             else:
                 st.session_state.processing = True
                 st.toast("✨ Processing your preferences... This may take a moment for large files.", icon="⏳")
-                with st.status("Calculating wrapped insights...", expanded=False) as metrics_status:
+                with st.status("Calculating wrapped insights...", expanded=True) as metrics_status:
                     st.write("Building message, emoji, activity, and award statistics...")
                     st.session_state.chat_df_2026 = analysis_df
                     st.session_state.min_threshold = threshold
@@ -716,28 +729,68 @@ def emoji_awards_slide():
     st.pyplot(fig)
     
 def media_per_message_slide():
-    df = st.session_state.chat_df_2026
-    media_counts = df[df['message'].str.contains("<Media omitted", na=False)]['sender'].value_counts()
+    media_counts = st.session_state.metrics['media_counts']
     if media_counts.empty:
         slide("📷 The Sensory Learner: None", "No media detected in chat.")
         return
-    sender_counts = df['sender'].value_counts()
-    ratio = (media_counts / sender_counts.reindex(media_counts.index)).fillna(0).sort_values(ascending=False)
+    media_type_slide(
+        media_counts,
+        "📷 The Sensory Learner",
+        "Voicenotes and pictures are worth 1,000 texts, and they know it.",
+        "media items",
+    )
+
+def media_type_slide(counts, title, subtitle, unit="items"):
+    sender_counts = st.session_state.chat_df_2026['sender'].value_counts()
+    counts = counts.sort_values(ascending=False)
+    ratio = (counts / sender_counts.reindex(counts.index)).fillna(0).sort_values(ascending=False)
     winner = safe_idxmax(ratio, "None")
-    slide(f"📷 The Sensory Learner: {winner}", "Voicenotes and pictures are worth 1,000 texts, and they know it.")
-    st.markdown(f"<pre>{'<br>'.join([f'{i+1}. {n}: {r:.1%}' for i,(n,r) in enumerate(ratio.items())])}</pre>", unsafe_allow_html=True)
+    total = int(counts.sum())
+    slide(f"{title}: {winner}", f"{subtitle} {total} {unit} found.")
+    st.markdown(
+        f"<pre>{'<br>'.join([f'{i+1}. {n}: {int(counts[n])} ({r:.1%})' for i,(n,r) in enumerate(ratio.items())])}</pre>",
+        unsafe_allow_html=True,
+    )
+
+    chart_counts = counts.sort_values(ascending=True)
+    fig, ax = plt.subplots(figsize=(8, max(3, len(chart_counts) * 0.35)))
+    fig.patch.set_facecolor('#ca70ad')
+    ax.barh(chart_counts.index, chart_counts.values, color='#8a1187')
+    clean_plot(ax, fig, f"{title} - Raw Count", "Items", "Member")
+    st.pyplot(fig)
+
+def image_per_message_slide():
+    media_type_slide(
+        st.session_state.metrics['image_counts'],
+        "The Picture Perfect",
+        "Capturing the chat, one image at a time.",
+    )
+
+def sticker_per_message_slide():
+    media_type_slide(
+        st.session_state.metrics['sticker_counts'],
+        "✨ The Sticker Connoisseur ✨",
+        "A sticker for every possible reaction.",
+    )
+
+def video_per_message_slide():
+    media_type_slide(
+        st.session_state.metrics['video_counts'],
+        "🎬 The Video Director",
+        "Setting the scene, one clip at a time.",
+    )
 
 def links_per_message_slide():
-    df = st.session_state.chat_df_2026
-    link_counts = df[df['message'].str.contains(LINK_REGEX, na=False)]['sender'].value_counts()
+    link_counts = st.session_state.metrics['link_counts']
     if link_counts.empty:
         slide("🔗 The Link Librarian: None", "No links shared in chat.")
         return
-    sender_counts = df['sender'].value_counts()
-    ratio = (link_counts / sender_counts.reindex(link_counts.index)).fillna(0).sort_values(ascending=False)
-    winner = safe_idxmax(ratio, "None")
-    slide(f"🔗 The Link Librarian: {winner}", "Our personal source for everything on the internet.")
-    st.markdown(f"<pre>{'<br>'.join([f'{i+1}. {n}: {r:.1%}' for i,(n,r) in enumerate(ratio.items())])}</pre>", unsafe_allow_html=True)
+    media_type_slide(
+        link_counts,
+        "🔗 The Link Librarian",
+        "Our personal source for everything on the internet.",
+        "links",
+    )
 
 def tag_sniper_slide():
     m = st.session_state.metrics
@@ -831,25 +884,56 @@ def final_wrap_up_slide():
     
     # compute safe winners for ratios that may be empty
     sender_counts = df['sender'].value_counts()
-    media_counts = df[df['message'].str.contains('<Media omitted', na=False)]['sender'].value_counts()
-    sensory_ratio = (media_counts / sender_counts.reindex(media_counts.index)).fillna(0)
+    media_counts = m['media_counts']
+    sensory_ratio = (media_counts / sender_counts.reindex(media_counts.index)).fillna(0).sort_values(ascending=False)
     sensory_winner = safe_idxmax(sensory_ratio, 'None')
-    link_counts = df[df['message'].str.contains(LINK_REGEX, na=False)]['sender'].value_counts()
-    link_ratio = (link_counts / sender_counts.reindex(link_counts.index)).fillna(0)
+    link_counts = m['link_counts']
+    link_ratio = (link_counts / sender_counts.reindex(link_counts.index)).fillna(0).sort_values(ascending=False)
     link_winner = safe_idxmax(link_ratio, 'None')
+
+    image_counts = m['image_counts']
+    image_ratio = (image_counts / sender_counts.reindex(image_counts.index)).fillna(0).sort_values(ascending=False)
+    image_winner = safe_idxmax(image_ratio, 'None')
+
+    sticker_counts = m['sticker_counts']
+    sticker_ratio = (sticker_counts / sender_counts.reindex(sticker_counts.index)).fillna(0).sort_values(ascending=False)
+    sticker_winner = safe_idxmax(sticker_ratio, 'None')
+
+    video_counts = m['video_counts']
+    video_ratio = (video_counts / sender_counts.reindex(video_counts.index)).fillna(0).sort_values(ascending=False)
+    video_winner = safe_idxmax(video_ratio, 'None')
 
     slide("🎬 The 2026 Grand Finale", "One legendary year. One legendary squad.")
     st.write("")
     
-    def award_card(title, winner, emoji):
+    def award_card(title, winner, emoji, detail=None):
+        detail_html = (
+            f'<p style="margin:4px 0 0; font-size:13px; color: rgba(255,255,255,0.8);">{detail}</p>'
+            if detail else ""
+        )
         return f"""
         <div style="background: linear-gradient(135deg, #8a1187, #8a1187); 
                     padding: 15px; border-radius: 12px; margin-bottom: 10px; 
                     border: 1px solid rgba(255,255,255,0.3); text-align: center;">
             <p style="margin:0; font-size:10px; font-weight:bold; color: rgba(255,255,255,0.7); text-transform: uppercase;">{emoji} {title}</p>
             <p style="margin:0; font-size:18px; font-weight:bold; color: white;">{winner}</p>
+            {detail_html}
         </div>
         """
+
+    def media_award(counts, ratio, winner, title, emoji, unit):
+        raw_winner = counts.idxmax()
+        raw_count = int(counts[raw_winner])
+        if raw_winner == winner:
+            detail = f"Also leads by raw count: {raw_count} {unit}"
+        else:
+            detail = f"Most {unit}: {raw_winner} ({raw_count})"
+        return (
+            title,
+            f"{winner} ({ratio[winner]:.1%})",
+            emoji,
+            detail,
+        )
 
     col1, col2 = st.columns(2)
     
@@ -866,16 +950,30 @@ def final_wrap_up_slide():
         ("Emoji Emperor", f"{pd.Series(m['avg_emoji']).idxmax() if m['avg_emoji'] else 'None'}", "🎭"),
         ("Tag Sniper", f"{hall['sniper']}", "🏹"),
         ("Tag Magnet", f"{hall['magnet']}", "🧲"),
-        ("Sensory Learner", f"{sensory_winner}", "📸"),
-        ("Link Librarian", f"{link_winner}", "🔗"),
     ]
 
-    for i, (title, winner, emoji) in enumerate(awards):
+    if not media_counts.empty:
+        awards.append(media_award(media_counts, sensory_ratio, sensory_winner, "Sensory Learner", "📸", "media items"))
+    else:
+        awards.append(("Sensory Learner", "None", "📸"))
+    if not link_counts.empty:
+        awards.append(media_award(link_counts, link_ratio, link_winner, "Link Librarian", "🔗", "links"))
+    else:
+        awards.append(("Link Librarian", "None", "🔗"))
+    if not image_counts.empty:
+        awards.append(media_award(image_counts, image_ratio, image_winner, "Picture Perfect", "🖼️", "images"))
+    if not sticker_counts.empty:
+        awards.append(media_award(sticker_counts, sticker_ratio, sticker_winner, "Sticker Connoisseur", "✨", "stickers"))
+    if not video_counts.empty:
+        awards.append(media_award(video_counts, video_ratio, video_winner, "Video Director", "🎬", "videos"))
+
+    for i, (title, winner, emoji, *details) in enumerate(awards):
+        detail = details[0] if details else None
 
         if i % 2 == 0:
-            with col1: st.markdown(award_card(title, winner, emoji), unsafe_allow_html=True)
+            with col1: st.markdown(award_card(title, winner, emoji, detail), unsafe_allow_html=True)
         else:
-            with col2: st.markdown(award_card(title, winner, emoji), unsafe_allow_html=True)
+            with col2: st.markdown(award_card(title, winner, emoji, detail), unsafe_allow_html=True)
 
     st.markdown("<h2 style='text-align: center; color: #8a1187; margin-top:30px; font-family: system-ui;'>Another year of us. See you in the next one.. 🥂</h2>", unsafe_allow_html=True)
     st.balloons()
@@ -901,6 +999,17 @@ if "chat_df_2026" in st.session_state:
         (emoji_awards_slide, "Emoji Emperor"), (media_per_message_slide, "Sensory Learner"),
         (links_per_message_slide, "Librarian"), (legend_search_slide, "Legend Search"), (final_wrap_up_slide, "Finale")
     ]
+
+    if "metrics" in st.session_state:
+        media_slide_index = next(i for i, (fn, _) in enumerate(active) if fn is media_per_message_slide) + 1
+        media_type_slides = []
+        if not st.session_state.metrics['image_counts'].empty:
+            media_type_slides.append((image_per_message_slide, "Picture Perfect"))
+        if not st.session_state.metrics['sticker_counts'].empty:
+            media_type_slides.append((sticker_per_message_slide, "Sticker Connoisseur"))
+        if not st.session_state.metrics['video_counts'].empty:
+            media_type_slides.append((video_per_message_slide, "Video Director"))
+        active[media_slide_index:media_slide_index] = media_type_slides
 
     for fn, n in active:
         slides.append(fn); slide_names.append(n)
