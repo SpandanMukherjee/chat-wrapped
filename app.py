@@ -348,8 +348,7 @@ def first_slide():
             
             ### Step 3: Set Preferences
             - Use the slider to set a minimum message threshold
-            - This filters out inactive members from awards and statistics
-            - Raw message counts stay accurate regardless
+            - Members below the threshold and all of their messages are excluded from every slide
             
             ### Step 4: Enjoy Your Wrapped!
             - Click "Confirm & Start Wrapped" and let the app analyze your chat
@@ -420,31 +419,36 @@ def first_slide():
         st.markdown("### ✨ Set Your Preferences")
         
         threshold = st.slider(
-            "Minimum messages per member (for awards & ratios):",
+            "Minimum messages per member:",
             min_value=0,
             max_value=min(200, len(st.session_state.chat_df_2026) // 2),
             value=0,
             step=1,
-            help="Members with fewer messages won't be considered for awards and ratio calculations. Raw message counts are unaffected."
+            help="Members below this message count, along with all of their messages, are excluded from every statistic and slide. Set to 0 to include everyone."
         )
         
         # Disable button while processing
         button_disabled = "processing" in st.session_state
         
         if st.button("✅ Confirm & Start Wrapped", use_container_width=True, disabled=button_disabled):
-            st.session_state.processing = True
-            st.toast("✨ Processing your preferences... This may take a moment for large files.", icon="⏳")
-            with st.status("Calculating wrapped insights...", expanded=False) as metrics_status:
-                st.write("Building message, emoji, activity, and award statistics...")
-                st.session_state.min_threshold = threshold
-                st.session_state.metrics = compute_master_metrics(st.session_state.chat_df_2026, threshold)
-                metrics_status.update(
-                    label="Wrapped insights ready",
-                    state="complete",
-                )
-            st.session_state.slide = 1
-            del st.session_state.processing
-            st.rerun()
+            analysis_df = filter_df_by_threshold(st.session_state.chat_df_2026, threshold)
+            if analysis_df.empty:
+                st.error("No members meet that message threshold. Lower it to continue.")
+            else:
+                st.session_state.processing = True
+                st.toast("✨ Processing your preferences... This may take a moment for large files.", icon="⏳")
+                with st.status("Calculating wrapped insights...", expanded=False) as metrics_status:
+                    st.write("Building message, emoji, activity, and award statistics...")
+                    st.session_state.chat_df_2026 = analysis_df
+                    st.session_state.min_threshold = threshold
+                    st.session_state.metrics = compute_master_metrics(analysis_df)
+                    metrics_status.update(
+                        label="Wrapped insights ready",
+                        state="complete",
+                    )
+                st.session_state.slide = 1
+                del st.session_state.processing
+                st.rerun()
 
 def total_messages_slide():
     
